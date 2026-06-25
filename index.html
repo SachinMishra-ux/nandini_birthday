@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday, Nandini!</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,600;0,800;1,400&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #090714;
+      --primary-rose: #ff4b72;
+      --secondary-rose: #ff8a9f;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-shadow: rgba(255, 75, 114, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Starry Background & Canvas */
+    #star-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #interactive-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: auto; /* Capture clicks for heart bursts */
+    }
+
+    /* Floating Controls */
+    .controls {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 15px;
+    }
+
+    .control-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .control-btn:hover {
+      background: var(--primary-rose);
+      transform: scale(1.1);
+      border-color: var(--secondary-rose);
+      box-shadow: 0 0 15px var(--primary-rose);
+    }
+
+    /* Main Container */
+    .main-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 600px;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1000px;
+    }
+
+    /* 3D ENVELOPE STYLES */
+    .envelope-wrapper {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      background: #2e1a38;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 75, 114, 0.2);
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+      z-index: 20;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-5px) rotateX(5deg);
+    }
+
+    /* Envelope Flaps */
+    .envelope-flap {
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      z-index: 5;
+    }
+
+    .flap-top {
+      top: 0;
+      left: 0;
+      border-width: 110px 160px 0 160px;
+      border-color: #432652 transparent transparent transparent;
+      transform-origin: top;
+      transition: transform 0.5s ease 0.3s, z-index 0.1s ease 0.5s;
+      z-index: 7;
+    }
+
+    .flap-left {
+      top: 0;
+      left: 0;
+      border-width: 110px 0 110px 160px;
+      border-color: transparent transparent transparent #372044;
+      border-radius: 0 0 0 8px;
+    }
+
+    .flap-right {
+      top: 0;
+      right: 0;
+      border-width: 110px 160px 110px 0;
+      border-color: transparent #372044 transparent transparent;
+      border-radius: 0 0 8px 0;
+    }
+
+    .flap-bottom {
+      bottom: 0;
+      left: 0;
+      border-width: 0 160px 110px 160px;
+      border-color: transparent transparent #291732 transparent;
+      border-radius: 0 0 8px 8px;
+    }
+
+    /* Envelope Seal */
+    .envelope-seal {
+      position: absolute;
+      top: calc(50% - 25px);
+      left: calc(50% - 25px);
+      width: 50px;
+      height: 50px;
+      background: var(--primary-rose);
+      border-radius: 50%;
+      z-index: 8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3), 0 0 15px var(--primary-rose);
+      transition: all 0.3s ease;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 75, 114, 0.7); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(255, 75, 114, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 75, 114, 0); }
+    }
+
+    .envelope-seal::after {
+      content: "Open";
+      position: absolute;
+      bottom: -22px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--secondary-rose);
+      font-weight: 600;
+      text-shadow: 0 0 5px rgba(255, 75, 114, 0.5);
+    }
+
+    /* Inside the Envelope: The Letter Preview */
+    .letter-preview {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      width: 290px;
+      height: 190px;
+      background: #fff8f8;
+      border-radius: 4px;
+      z-index: 4;
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      padding: 15px;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+    }
+
+    .letter-preview h4 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.8rem;
+      color: var(--primary-rose);
+      text-align: center;
+    }
+
+    .letter-preview p {
+      font-size: 0.75rem;
+      line-height: 1.3;
+      text-align: center;
+      color: #555;
+      font-style: italic;
+    }
+
+    /* Opened State Animations */
+    .envelope-wrapper.open .flap-top {
+      transform: rotateX(180deg);
+      z-index: 3;
+    }
+
+    .envelope-wrapper.open .envelope-seal {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0);
+    }
+
+    .envelope-wrapper.open .letter-preview {
+      transform: translateY(-130px) scale(1.05);
+      z-index: 10;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    /* MAIN CARD DETAILS (Initially Hidden) */
+    .birthday-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 40px var(--glass-shadow);
+      padding: 40px 30px;
+      width: 100%;
+      text-align: center;
+      z-index: 30;
+      opacity: 0;
+      transform: scale(0.8) translateY(50px);
+      transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      position: absolute;
+      top: 0;
+    }
+
+    .birthday-card.visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+      position: relative;
+    }
+
+    /* Shimmering Title */
+    h1.title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #ff4b72, #ffd700, #ff8a9f, #ffd700);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 4s linear infinite;
+      margin-bottom: 25px;
+      text-shadow: 0 0 20px rgba(255, 75, 114, 0.2);
+    }
+
+    @keyframes shine {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Typed Romantic Letter Container */
+    .letter-body {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 25px;
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #eae7f2;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .letter-body::before {
+      content: "“";
+      position: absolute;
+      top: 5px;
+      left: 15px;
+      font-size: 4rem;
+      color: rgba(255, 75, 114, 0.15);
+      font-family: 'Playfair Display', serif;
+    }
+
+    .letter-body p {
+      margin-bottom: 15px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .letter-body p.fade-in-text {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .signature {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.2rem;
+      color: var(--secondary-rose);
+      text-align: right;
+      margin-top: 20px;
+      display: block;
+      text-shadow: 0 0 10px rgba(255, 138, 159, 0.3);
+    }
+
+    /* POLAROID DECK STYLES */
+    .deck-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--gold-light);
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+
+    .polaroids-wrapper {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    /* 3D Flip Polaroid Card */
+    .polaroid-card {
+      width: 140px;
+      height: 180px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .polaroid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+      border-radius: 4px;
+    }
+
+    .polaroid-card:hover .polaroid-inner {
+      transform: translateY(-5px) rotateY(5deg);
+    }
+
+    .polaroid-card.flipped .polaroid-inner {
+      transform: rotateY(180deg);
+    }
+
+    .polaroid-front, .polaroid-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 4px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .polaroid-front {
+      background: #ffffff;
+      color: #333;
+    }
+
+    .polaroid-front .photo-slot {
+      width: 100%;
+      height: 110px;
+      background: #f0f0f0;
+      border-radius: 2px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.2rem;
+      border: 1px solid #e2e2e2;
+      transition: background 0.3s ease;
+    }
+
+    .polaroid-card:hover .photo-slot {
+      background: #fff0f2;
+    }
+
+    .polaroid-front p {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.25rem;
+      color: #ff4b72;
+      margin-top: 5px;
+      font-weight: bold;
+    }
+
+    .polaroid-back {
+      background: #fff0f3;
+      color: #2c1a1d;
+      transform: rotateY(180deg);
+      border: 2px solid var(--secondary-rose);
+      justify-content: center;
+      padding: 15px 10px;
+    }
+
+    .polaroid-back p {
+      font-size: 0.72rem;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    /* INTERACTIVE CAKE & CANDLE */
+    .cake-container {
+      margin: 30px auto;
+      position: relative;
+      width: 160px;
+      height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .cake {
+      width: 140px;
+      height: 75px;
+      background: #5c3c21; /* Chocolate cake base */
+      border-radius: 10px 10px 4px 4px;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      border-bottom: 6px solid #4a2f19;
+    }
+
+    /* Cream Frosting layers */
+    .cake::before {
+      content: "";
+      position: absolute;
+      top: 20px;
+      left: 0;
+      width: 100%;
+      height: 10px;
+      background: #ff8a9f; /* Pink cream center */
+    }
+
+    .cake::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 14px;
+      background: #fff; /* White frosting top */
+      border-radius: 10px 10px 0 0;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+    }
+
+    .frosting-drips {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      z-index: 2;
+    }
+
+    .drip {
+      width: 12px;
+      height: 10px;
+      background: #fff;
+      border-radius: 0 0 50% 50%;
+    }
+
+    .drip:nth-child(2n) {
+      height: 15px;
+    }
+
+    /* Candle */
+    .candle {
+      width: 10px;
+      height: 35px;
+      background: linear-gradient(to right, #ffd700, #ff4b72);
+      position: absolute;
+      bottom: 78px;
+      border-radius: 3px 3px 0 0;
+      cursor: pointer;
+      z-index: 5;
+      transition: all 0.3s ease;
+    }
+
+    /* Candle Wick */
+    .candle::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 4px;
+      width: 2px;
+      height: 6px;
+      background: #333;
+    }
+
+    /* Candle Flame */
+    .flame {
+      width: 14px;
+      height: 24px;
+      background: radial-gradient(ellipse at bottom, #ffea00 0%, #ff8000 50%, #ff0000 100%);
+      border-radius: 50% 50% 20% 20% / 60% 60% 40% 40%;
+      position: absolute;
+      bottom: 116px;
+      left: calc(50% - 7px);
+      box-shadow: 0 0 20px #ffaa00, 0 0 35px #ff5500;
+      animation: flicker 1s ease-in-out infinite alternate;
+      z-index: 6;
+      cursor: pointer;
+      transform-origin: center bottom;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .flame.extinguished {
+      opacity: 0;
+      transform: scale(0) translateY(-10px);
+      pointer-events: none;
+    }
+
+    @keyframes flicker {
+      0% { transform: rotate(-1deg) scaleY(1); }
+      20% { transform: rotate(1deg) scaleY(1.05) scaleX(0.95); }
+      40% { transform: rotate(-1.5deg) scaleY(0.95); }
+      60% { transform: rotate(1.5deg) scaleY(1.05) scaleX(1.05); }
+      80% { transform: rotate(-1deg) scaleY(1); }
+      100% { transform: rotate(1.5deg) scaleY(1.1); }
+    }
+
+    /* Make a wish text */
+    .wish-text {
+      font-size: 0.9rem;
+      margin-top: 15px;
+      color: var(--gold-light);
+      font-weight: 600;
+      transition: all 0.5s ease;
+      text-shadow: 0 0 5px rgba(212, 175, 55, 0.3);
+    }
+
+    .wish-text.activated {
+      color: var(--secondary-rose);
+      font-size: 1.05rem;
+      text-shadow: 0 0 15px var(--primary-rose);
+      animation: pulseText 1.5s infinite alternate;
+    }
+
+    @keyframes pulseText {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+
+    /* Hide utility class */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      .main-wrapper {
+        padding: 10px;
+      }
+      .birthday-card {
+        padding: 30px 15px;
+      }
+      h1.title {
+        font-size: 1.7rem;
+      }
+      .letter-body {
+        padding: 15px;
+        font-size: 0.85rem;
+        line-height: 1.6;
+      }
+      .polaroids-wrapper {
+        gap: 10px;
+      }
+      .polaroid-card {
+        width: 125px;
+        height: 165px;
+      }
+      .polaroid-front .photo-slot {
+        height: 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Starry Background Canvas (Twinkling stars) -->
+  <canvas id="star-canvas"></canvas>
+  
+  <!-- Interactive Heart Particle Canvas -->
+  <canvas id="interactive-canvas"></canvas>
+
+  <!-- Floating Audio & Helper Controls -->
+  <div class="controls">
+    <button id="audio-toggle" class="control-btn" title="Toggle Music">🔊</button>
+  </div>
+
+  <div class="main-wrapper">
+    
+    <!-- 1. THE STYLISH 3D ENVELOPE -->
+    <div id="envelope-container" class="envelope-wrapper">
+      <div class="envelope-flap flap-top"></div>
+      <div class="envelope-flap flap-left"></div>
+      <div class="envelope-flap flap-right"></div>
+      <div class="envelope-flap flap-bottom"></div>
+      <div class="envelope-seal" id="wax-seal">❤️</div>
+      
+      <!-- Tiny letter showing preview -->
+      <div class="letter-preview">
+        <h4>For Nandini</h4>
+        <p>"A small secret is locked inside this seal..."</p>
+        <p style="font-size: 0.6rem; color: #aaa;">Click the heart to open</p>
+      </div>
+    </div>
+
+    <!-- 2. THE STUNNING BIRTHDAY CARD CONTAINER (Revealed after opening) -->
+    <div id="birthday-card" class="birthday-card hidden">
+      <h1 class="title">Happy Birthday, Nandini!</h1>
+
+      <!-- Romantic Letter body with typing-like appearance delay -->
+      <div class="letter-body" id="letter-content">
+        <p>My dearest Nandini,</p>
+        <p>I love you, my beautiful dear. Happy birthday to you. ❤️</p>
+        <p>I'm really sorry I forgot this special date. As you know, remembering numbers and dates is a bit of a challenge for my messy brain. But please never, ever forget this: you are the light of my life, my rock, and my absolute favorite person in the universe.</p>
+        <p>I love you more than all the stars in the night sky. Today, tomorrow, and forever.</p>
+        <span class="signature">Sachin</span>
+      </div>
+
+      <!-- Love Notes Polaroids -->
+      <h3 class="deck-title">💖 Three Things I Love About You 💖</h3>
+      <div class="polaroids-wrapper">
+        <!-- Polaroid 1 -->
+        <div class="polaroid-card" onclick="flipPolaroid(this)">
+          <div class="polaroid-inner">
+            <div class="polaroid-front">
+              <div class="photo-slot">🥰</div>
+              <p>Your Smile</p>
+            </div>
+            <div class="polaroid-back">
+              <p>Your smile is my ultimate anchor. It lights up the entire room and washes away all my daily stresses in a heartbeat. Never stop smiling!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Polaroid 2 -->
+        <div class="polaroid-card" onclick="flipPolaroid(this)">
+          <div class="polaroid-inner">
+            <div class="polaroid-front">
+              <div class="photo-slot">🌟</div>
+              <p>Your Heart</p>
+            </div>
+            <div class="polaroid-back">
+              <p>You care so deeply for everyone around you. Your kindness, empathy, and strength make me want to be a better partner and human being every single day.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Polaroid 3 -->
+        <div class="polaroid-card" onclick="flipPolaroid(this)">
+          <div class="polaroid-inner">
+            <div class="polaroid-front">
+              <div class="photo-slot">✨</div>
+              <p>Our Bond</p>
+            </div>
+            <div class="polaroid-back">
+              <p>No matter where life takes us, or how busy we get, my favorite moments are the simple ones spent holding your hand and laughing with you. You are my home.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Virtual Cake -->
+      <h3 class="deck-title">🎂 Blow the Candle 🎂</h3>
+      <div class="cake-container">
+        <!-- Glowing flame -->
+        <div class="flame" id="candle-flame" onclick="blowCandle()"></div>
+        <!-- Candle -->
+        <div class="candle" onclick="blowCandle()"></div>
+        
+        <!-- Chocolate Cake -->
+        <div class="cake">
+          <div class="frosting-drips">
+            <div class="drip"></div>
+            <div class="drip"></div>
+            <div class="drip"></div>
+            <div class="drip"></div>
+            <div class="drip"></div>
+            <div class="drip"></div>
+            <div class="drip"></div>
+            <div class="drip"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wish-text" id="wish-prompt">Make a wish and tap the flame to blow it out!</div>
+
+    </div>
+
+  </div>
+
+  <script>
+    /* ==========================================
+       CANVAS SYSTEM: STARS AND FLOATING HEARTS
+       ========================================== */
+    const starCanvas = document.getElementById('star-canvas');
+    const starCtx = starCanvas.getContext('2d');
+    const interactiveCanvas = document.getElementById('interactive-canvas');
+    const interactiveCtx = interactiveCanvas.getContext('2d');
+
+    let width, height;
+    let stars = [];
+    let hearts = [];
+    let confetti = [];
+    let candleBlown = false;
+
+    function resizeCanvases() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      
+      starCanvas.width = width;
+      starCanvas.height = height;
+      interactiveCanvas.width = width;
+      interactiveCanvas.height = height;
+
+      // Re-initialize stars
+      stars = [];
+      const starCount = Math.floor((width * height) / 8000);
+      for (let i = 0; i < starCount; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: Math.random() * 1.8 + 0.2,
+          twinkleSpeed: Math.random() * 0.03 + 0.005,
+          opacity: Math.random()
+        });
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    // Heart Class for background floating and tap bursts
+    class Heart {
+      constructor(x, y, size, speedY, speedX, color, opacity, isBurst = false) {
+        this.x = x;
+        this.y = y;
+        this.size = size;
+        this.speedY = speedY;
+        this.speedX = speedX;
+        this.color = color || `hsl(${Math.random() * 30 + 340}, 100%, ${Math.random() * 15 + 60}%)`;
+        this.opacity = opacity || Math.random() * 0.5 + 0.3;
+        this.isBurst = isBurst;
+        this.decay = Math.random() * 0.015 + 0.005;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spinSpeed = Math.random() * 0.04 - 0.02;
+      }
+
+      draw(ctx) {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = this.color;
+        
+        ctx.beginPath();
+        // Drawing heart shape using bezier curves
+        ctx.moveTo(0, -this.size / 4);
+        ctx.bezierCurveTo(-this.size / 2, -this.size * 0.8, -this.size, -this.size * 0.3, 0, this.size);
+        ctx.bezierCurveTo(this.size, -this.size * 0.3, this.size / 2, -this.size * 0.8, 0, -this.size / 4);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX;
+        this.angle += this.spinSpeed;
+
+        if (this.isBurst) {
+          this.opacity -= this.decay;
+          this.speedY *= 0.98; // Slow down explosion
+          this.speedX *= 0.98;
+        } else {
+          // Normal background float
+          if (this.y < -this.size * 2) {
+            this.y = height + this.size * 2;
+            this.x = Math.random() * width;
+          }
+        }
+      }
+    }
+
+    // Confetti Particle for candle blowout
+    class Confetti {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 8 + 4;
+        this.speedX = Math.random() * 10 - 5;
+        this.speedY = Math.random() * -12 - 4; // Shoot up
+        this.gravity = 0.3;
+        this.color = `hsl(${Math.random() * 360}, 100%, 65%)`;
+        this.opacity = 1;
+        this.decay = Math.random() * 0.015 + 0.01;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = Math.random() * 0.2 - 0.1;
+      }
+
+      draw(ctx) {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.globalAlpha = this.opacity;
+        ctx.fillStyle = this.color;
+        ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+        ctx.restore();
+      }
+
+      update() {
+        this.speedY += this.gravity;
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.angle += this.spin;
+        this.opacity -= this.decay;
+      }
+    }
+
+    // Generate Background Hearts
+    const bgHeartCount = Math.floor(width / 35);
+    for (let i = 0; i < bgHeartCount; i++) {
+      hearts.push(new Heart(
+        Math.random() * width,
+        Math.random() * height,
+        Math.random() * 15 + 8,
+        Math.random() * -1 - 0.3,
+        Math.random() * 0.4 - 0.2
+      ));
+    }
+
+    // Canvas animation loop
+    function animate() {
+      // 1. Draw Star Background
+      starCtx.fillStyle = varColor('--bg-dark');
+      starCtx.fillRect(0, 0, width, height);
+
+      stars.forEach(star => {
+        star.opacity += star.twinkleSpeed;
+        if (star.opacity > 1 || star.opacity < 0.1) {
+          star.twinkleSpeed = -star.twinkleSpeed;
+        }
+        starCtx.save();
+        starCtx.globalAlpha = star.opacity;
+        starCtx.fillStyle = varColor('--gold-light');
+        starCtx.beginPath();
+        starCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        starCtx.fill();
+        starCtx.restore();
+      });
+
+      // 2. Draw Interactive Particles (Hearts and Confetti)
+      interactiveCtx.clearRect(0, 0, width, height);
+
+      // Update & Draw Background Hearts
+      hearts.forEach(heart => {
+        heart.update();
+        heart.draw(interactiveCtx);
+      });
+
+      // Update & Draw Confetti/Bursts
+      confetti = confetti.filter(c => c.opacity > 0);
+      confetti.forEach(c => {
+        c.update();
+        c.draw(interactiveCtx);
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    function varColor(cssVar) {
+      return getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim();
+    }
+
+    animate();
+
+    // Trigger Heart Burst on Screen Tap/Click
+    interactiveCanvas.addEventListener('click', (e) => {
+      // Only do bursts when envelope is already open or anywhere
+      createBurst(e.clientX, e.clientY, 12);
+    });
+
+    function createBurst(x, y, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const size = Math.random() * 12 + 6;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 4 + 1.5;
+        const speedX = Math.cos(angle) * speed;
+        const speedY = Math.sin(angle) * speed - 1.5; // slight upward drift
+        const opacity = 1;
+        confetti.push(new Heart(x, y, size, speedY, speedX, null, opacity, true));
+      }
+    }
+
+
+    /* ==========================================
+       SOUND SYSTEM: WEB AUDIO SYNTHESIZER
+       ========================================== */
+    let audioCtx = null;
+    let musicPlaying = false;
+    let synthTimer = null;
+
+    function initAudio() {
+      if (audioCtx) return;
+      // Initialize AudioContext
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    // Play synthesized warm chime sound (envelope opening / candle blow)
+    function playChime(isAscending = true) {
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      // Pentatonic Scale
+      const frequencies = isAscending 
+        ? [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50] // C5, D5, E5, G5, A5, C6
+        : [1046.50, 880.00, 783.99, 659.25, 587.33, 523.25];
+
+      frequencies.forEach((freq, index) => {
+        const time = now + index * 0.08;
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        // Music box waveform is triangle or sine
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, time);
+
+        // Simple lowpass filter to make it sound warm/sweet
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1500, time);
+
+        gainNode.gain.setValueAtTime(0, time);
+        gainNode.gain.linearRampToValueAtTime(0.12, time + 0.02);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, time + 0.8);
+
+        osc.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc.start(time);
+        osc.stop(time + 0.9);
+      });
+    }
+
+    // MUSIC BOX SEQUENCER (Soft ambient background loop)
+    // Chords: Fmaj7 -> G6 -> Em7 -> Am9
+    const chordProgression = [
+      [174.61, 261.63, 329.63, 440.00], // F3, C4, E4, A4
+      [196.00, 293.66, 329.63, 493.88], // G3, D4, E4, B4
+      [164.81, 246.94, 293.66, 392.00], // E3, B3, D4, G4
+      [110.00, 196.00, 246.94, 261.63, 392.00] // A2, G3, B3, C4, G4
+    ];
+
+    let currentChordIndex = 0;
+    let arpeggioStep = 0;
+
+    function playMusicBoxStep() {
+      if (!musicPlaying) return;
+
+      const now = audioCtx.currentTime;
+      const currentChord = chordProgression[currentChordIndex];
+      
+      // Select note to play from the current chord
+      // Arpeggiate
+      const freq = currentChord[arpeggioStep % currentChord.length];
+      
+      // Occasionally play a high melody note
+      let melodyFreq = null;
+      if (arpeggioStep % 4 === 0 && Math.random() > 0.4) {
+        const melodyNotes = [523.25, 587.33, 659.25, 783.99, 880.00]; // C5 to A5
+        melodyFreq = melodyNotes[Math.floor(Math.random() * melodyNotes.length)];
+      }
+
+      playMusicBoxNote(freq, now, 0.08); // Chord note
+      if (melodyFreq) {
+        playMusicBoxNote(melodyFreq, now + 0.1, 0.04); // Extra melody note
+      }
+
+      arpeggioStep++;
+      if (arpeggioStep >= 8) {
+        arpeggioStep = 0;
+        currentChordIndex = (currentChordIndex + 1) % chordProgression.length;
+      }
+
+      // Schedule next note in 450ms
+      synthTimer = setTimeout(playMusicBoxStep, 450);
+    }
+
+    function playMusicBoxNote(freq, time, volume) {
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, time);
+
+      // Slightly add a triangle wave to mimic steel tines of a music box
+      const subOsc = audioCtx.createOscillator();
+      subOsc.type = 'triangle';
+      subOsc.frequency.setValueAtTime(freq * 2, time); // Octave overtone
+      const subGain = audioCtx.createGain();
+      subGain.gain.setValueAtTime(volume * 0.15, time);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1000, time);
+
+      gainNode.gain.setValueAtTime(0, time);
+      gainNode.gain.linearRampToValueAtTime(volume, time + 0.04);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, time + 1.8);
+
+      osc.connect(filter);
+      subOsc.connect(subGain);
+      subGain.connect(filter);
+      
+      filter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start(time);
+      subOsc.start(time);
+      osc.stop(time + 2.0);
+      subOsc.stop(time + 2.0);
+    }
+
+    function startMusic() {
+      initAudio();
+      if (!audioCtx) return;
+      
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (!musicPlaying) {
+        musicPlaying = true;
+        playMusicBoxStep();
+        document.getElementById('audio-toggle').innerText = '🔊';
+      }
+    }
+
+    function stopMusic() {
+      musicPlaying = false;
+      if (synthTimer) clearTimeout(synthTimer);
+      document.getElementById('audio-toggle').innerText = '🔇';
+    }
+
+    document.getElementById('audio-toggle').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (musicPlaying) {
+        stopMusic();
+      } else {
+        startMusic();
+      }
+    });
+
+
+    /* ==========================================
+       INTERACTIVE ANIMATIONS AND USER FLOW
+       ========================================== */
+
+    // Envelope click opens letter
+    const envelope = document.getElementById('envelope-container');
+    const waxSeal = document.getElementById('wax-seal');
+    const bCard = document.getElementById('birthday-card');
+
+    envelope.addEventListener('click', openEnvelope);
+
+    function openEnvelope() {
+      if (envelope.classList.contains('open')) return;
+      
+      envelope.classList.add('open');
+      
+      // 1. Play opening sound
+      playChime(true);
+      
+      // 2. Start background music
+      setTimeout(() => {
+        startMusic();
+      }, 500);
+
+      // 3. Smooth transition to full card view
+      setTimeout(() => {
+        // Explode hearts behind envelope
+        const rect = envelope.getBoundingClientRect();
+        createBurst(rect.left + rect.width/2, rect.top + rect.height/2, 25);
+
+        // Fade envelope out and reveal card
+        envelope.style.transition = 'all 0.8s ease';
+        envelope.style.opacity = '0';
+        envelope.style.transform = 'scale(0.8) translateY(-50px)';
+        
+        setTimeout(() => {
+          envelope.classList.add('hidden');
+          bCard.classList.remove('hidden');
+          
+          // Force layout calculation
+          bCard.offsetHeight;
+          bCard.classList.add('visible');
+
+          // Trigger narrative text appearance
+          animateLetterText();
+        }, 600);
+
+      }, 1500);
+    }
+
+    // Polaroid Flip
+    function flipPolaroid(cardElement) {
+      cardElement.classList.toggle('flipped');
+      playChime(cardElement.classList.contains('flipped'));
+    }
+
+    // Typed appearance for letter paragraphs
+    function animateLetterText() {
+      const paragraphs = document.querySelectorAll('.letter-body p');
+      paragraphs.forEach((p, idx) => {
+        setTimeout(() => {
+          p.classList.add('fade-in-text');
+        }, idx * 1000); // 1 second intervals
+      });
+    }
+
+    // Blow candle blowout
+    function blowCandle() {
+      if (candleBlown) return;
+      
+      candleBlown = true;
+      const flame = document.getElementById('candle-flame');
+      const prompt = document.getElementById('wish-prompt');
+
+      // 1. Extinguish flame
+      flame.classList.add('extinguished');
+      
+      // 2. Play magical chime (descending/ascending sparkle)
+      playChime(false);
+
+      // 3. Confetti explosion!
+      const cakeContainer = document.querySelector('.cake-container');
+      const rect = cakeContainer.getBoundingClientRect();
+      const originX = rect.left + rect.width / 2;
+      const originY = rect.top + 30;
+
+      // Confetti splash
+      for (let i = 0; i < 70; i++) {
+        confetti.push(new Confetti(originX, originY));
+      }
+
+      // Heart splash
+      for (let i = 0; i < 30; i++) {
+        const size = Math.random() * 15 + 8;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 8 + 3;
+        const speedX = Math.cos(angle) * speed;
+        const speedY = Math.sin(angle) * speed - 3;
+        confetti.push(new Heart(originX, originY, size, speedY, speedX, null, 1, true));
+      }
+
+      // 4. Update wish text
+      prompt.innerText = "Wish made! May your life be filled with endless joy and love! 💖";
+      prompt.classList.add('activated');
+    }
+  </script>
+</body>
+</html>
